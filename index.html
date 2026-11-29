@@ -1,1 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Событие</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: linear-gradient(#00e5ff, #2d3cf0); color: #fff; }
+    .content { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .content h1 { font-size: 28px; margin: 0 0 8px; }
+    .content p { margin: 0; opacity: .9; }
+    #backBtn {
+      position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer;
+      background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #backBtn svg { width: 30px; height: 30px; }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <div><h1>Заглушка события</h1><p>Здесь будет страница события</p></div>
+  </div>
 
+  <button id="backBtn" type="button" aria-label="Назад в приложение">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" fill="#000"/></svg>
+  </button>
+
+  <script>
+    document.getElementById('backBtn').addEventListener('click', function () {
+      if (window.parent && window.parent !== window) {
+        // Сайт открыт внутри приложения: просим приложение закрыть эту страницу
+        window.parent.postMessage({ type: 'tulenchik:close' }, '*');
+      } else {
+        // Сайт открыт отдельно: возвращаемся в приложение
+        window.location.href = 'https://markbartolomeev-blip.github.io/chat_tulenchika/';
+      }
+    });
+  </script>
+</body>
+</html>
