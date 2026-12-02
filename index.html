@@ -1,42 +1,1208 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Событие</title>
-  <style>
-    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: linear-gradient(#00e5ff, #2d3cf0); color: #fff; }
-    .content { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-    .content h1 { font-size: 28px; margin: 0 0 8px; }
-    .content p { margin: 0; opacity: .9; }
-    #backBtn {
-      position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-      width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer;
-      background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
-      display: flex; align-items: center; justify-content: center;
-    }
-    #backBtn svg { width: 30px; height: 30px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1aa8ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tulenmas">
+<title>Tulenmas 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { background: #2a78e0; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    color: #fff;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #2fe9ff 0%, #1aa8ff 40%, #2b52f0 100%);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- Текстуры, которые плывут снизу вверх (без подсветки в центре) ---------- */
+  .flow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #bg { position: fixed; z-index: -1; }
+  /* Квадрат с полосами, повёрнутый на 45°: текстуры едут из левого нижнего угла в правый верхний */
+  .fsq {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(35deg);
+  }
+  .fcol {
+    position: absolute;
+    top: 0;
+    width: 20%;
+    animation-name: colUp;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .fstack {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .fcell {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .fcell img {
+    display: block;
+    flex: 0 0 auto;
+    opacity: .32;
+  }
+  @keyframes colUp {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-50%); }
+  }
+
+  /* ---------- Экраны ---------- */
+  .screen {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    width: min(100%, 480px);
+    height: 100%;
+    transform: translateX(-50%);
+    padding: calc(var(--safe-top) + 24px) 20px calc(var(--safe-bottom) + 140px);
+    overflow-y: auto;
+    display: none;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: block; }
+  .hidden { display: none !important; }
+
+  .title {
+    text-align: center;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.1;
+    text-shadow: 0 4px 0 rgba(0, 30, 90, .35), 0 6px 10px rgba(0, 20, 70, .35);
+  }
+  .sub { text-align: center; font-weight: 800; opacity: .95; margin-top: 8px; font-size: 15px; }
+
+  /* Таймер */
+  .timer { display: flex; justify-content: center; gap: 8px; margin-top: 18px; font-variant-numeric: tabular-nums; }
+  .timer .u { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+  .timer .n { font-size: 40px; font-weight: 900; line-height: 1; text-shadow: 0 3px 0 rgba(0, 30, 90, .35); }
+  .timer .l { font-size: 12px; font-weight: 800; margin-top: 6px; opacity: .95; }
+
+  /* Кнопки */
+  .btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 16px;
+    border: 3px solid #fff;
+    border-radius: 18px;
+    font: 900 18px "Nunito", system-ui, sans-serif;
+    background: linear-gradient(180deg, #ff3b3b, #c40000);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(90, 0, 0, .35);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn.gold { background: #ffc400; color: #3a2400; border-color: #fff3b0; box-shadow: 0 6px 0 rgba(120, 80, 0, .35); text-shadow: none; }
+  .btn:disabled { opacity: .55; }
+  .card {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 24px;
+    border: 3px solid #fff;
+    background: rgba(255, 255, 255, .14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(0, 30, 90, .25);
+  }
+
+  /* Красная кнопка эвента: текстуры внутри, ёлочка слева */
+  .event-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 26px;
+    border: 4px solid #ffc400;
+    background: linear-gradient(180deg, #ff3434, #b80000);
+    color: #fff;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 8px 0 rgba(90, 0, 0, .3);
+  }
+  .event-card .fx { position: absolute; inset: 0; opacity: .5; }
+  .event-card .tree { position: relative; z-index: 1; font-size: 56px; line-height: 1; flex: 0 0 auto; text-shadow: 0 3px 4px rgba(0, 0, 0, .3); }
+  .event-card .txt { position: relative; z-index: 1; flex: 1 1 auto; text-align: center; font-weight: 900; font-size: 20px; line-height: 1.05; text-shadow: 0 3px 0 rgba(0, 20, 70, .45), 0 5px 9px rgba(0, 20, 70, .35); text-transform: uppercase; }
+  .event-card .txt small { display: block; font-size: 13px; font-weight: 800; margin-top: 6px; text-transform: none; opacity: .95; }
+
+  /* Тайный Санта */
+  .anketa {
+    margin-top: 18px;
+    padding: 18px 16px 22px;
+    border-radius: 28px;
+    border: 4px solid #000;
+    background: #f1e6d0;
+    color: #3a2a18;
+  }
+  .anketa h3 { text-align: center; font-size: 22px; font-weight: 900; margin-bottom: 14px; color: #3a2a18; }
+  .q { font-weight: 900; font-size: 16px; margin-top: 14px; }
+  .q textarea {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 2px dashed #8a6d46;
+    border-radius: 14px;
+    background: #fffaf0;
+    color: #2a1d0e;
+    font: 700 16px "Nunito", system-ui, sans-serif;
+    resize: none;
+    overflow: hidden;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .q textarea:disabled { opacity: .85; }
+  .warn { text-align: center; font-size: 13px; font-weight: 800; margin-top: 10px; opacity: .95; }
+  .msg { text-align: center; font-size: 16px; font-weight: 800; margin-top: 18px; padding: 14px; border-radius: 16px; background: rgba(0, 20, 70, .35); }
+  .err { color: #fff; background: rgba(200, 30, 60, .6); border-radius: 12px; padding: 10px; margin-top: 12px; font-weight: 800; text-align: center; }
+
+  /* ---------- Главная: профиль как в примере ---------- */
+  .prof { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+  .av {
+    flex: 0 0 auto;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    border: 4px solid #000;
+    background: #d6d6d6 center/cover no-repeat;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .av.empty::before, .av.empty::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: #fff; }
+  .av.empty::before { width: 40px; height: 40px; border-radius: 50%; top: 18px; }
+  .av.empty::after { width: 72px; height: 40px; border-radius: 50% 50% 0 0; bottom: -10px; }
+  .pinfo { min-width: 0; }
+  .pname {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 4px 0 rgba(0, 0, 0, .3), 0 6px 10px rgba(0, 0, 0, .25);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ptid { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 24px; font-weight: 900; text-shadow: 0 3px 0 rgba(0, 0, 0, .3), 0 5px 8px rgba(0, 0, 0, .25); }
+  .ptid img { width: 34px; height: 34px; object-fit: contain; }
+
+  .bal {
+    position: relative;
+    margin-top: 18px;
+    padding: 14px 16px 16px;
+    border-radius: 30px;
+    border: 6px solid #000;
+    background: rgba(190, 196, 255, .92);
+    text-align: center;
+    overflow: hidden;
+  }
+  .bal .lbl { font-size: 15px; font-weight: 900; color: #000; letter-spacing: .3px; }
+  .bal .vrow { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+  .bal .val { font-size: 62px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, .35), 0 6px 10px rgba(0, 0, 0, .3); line-height: 1; }
+  .bal img { width: 56px; height: 56px; object-fit: contain; }
+
+  .info-title { text-align: center; font-weight: 900; font-size: 20px; margin-top: 26px; text-shadow: 0 3px 0 rgba(0, 20, 70, .45), 0 5px 9px rgba(0, 20, 70, .35); }
+
+  /* Окно информации */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 20, 70, .45);
+  }
+  .authtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .atab {
+    padding: 12px;
+    border-radius: 16px;
+    border: 2.5px solid #fff;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font: 900 16px "Nunito", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .atab.on { background: #fff; color: #1a6fc4; }
+  .lbl2 { font-weight: 900; margin: 12px 0 6px; font-size: 16px; }
+  .sm { font-size: 13px; font-weight: 800; opacity: .9; margin-top: 6px; }
+  .inp {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2.5px dashed #fff;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font: 800 17px "Nunito", system-ui, sans-serif;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .inp::placeholder { color: rgba(255, 255, 255, .75); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .link {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    background: none;
+    border: 0;
+    color: #fff;
+    font: 900 15px "Nunito", system-ui, sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .spinner { font-size: 52px; display: inline-block; animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Результат жеребьёвки */
+  .asg-title { text-align: center; font-weight: 900; font-size: 24px; line-height: 1.1; text-transform: uppercase; margin-top: 22px; text-shadow: 0 4px 0 rgba(0, 20, 70, .35), 0 6px 10px rgba(0, 20, 70, .3); }
+  .asg-tag {
+    display: block;
+    width: fit-content;
+    margin: 18px auto 6px;
+    padding: 14px 30px;
+    background: #c8a06a;
+    color: #000;
+    font-weight: 900;
+    font-size: 40px;
+    border-radius: 10px;
+    box-shadow: 0 6px 0 rgba(90, 60, 20, .35);
+    text-transform: uppercase;
+  }
+  .asg-sub { text-align: center; font-weight: 900; font-size: 22px; margin-top: 26px; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 20, 70, .35); }
+  .asg-q { color: #ffe600; font-weight: 900; font-size: 19px; margin-top: 16px; text-shadow: 0 2px 0 rgba(90, 60, 0, .35); }
+  .asg-a { color: #fff; font-weight: 900; font-size: 19px; line-height: 1.3; white-space: pre-wrap; word-break: break-word; text-shadow: 0 2px 0 rgba(0, 20, 70, .35); }
+
+  .sheet {
+    width: min(100%, 400px);
+    background: #1d7de6;
+    border: 3px solid #fff;
+    border-radius: 24px;
+    padding: 20px;
+    text-align: center;
+  }
+  .sheet p { font-weight: 800; margin: 10px 0 16px; line-height: 1.4; }
+
+  /* ---------- Шкала: жидкое стекло, стрелка назад в приложение ---------- */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 10px);
+    transform: translateX(-50%);
+    width: min(94vw, 460px);
+    height: 88px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 36px;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .46), rgba(170, 225, 255, .14) 42%, rgba(255, 255, 255, .26));
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1.5px solid rgba(255, 255, 255, .6);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, .75),
+      inset 0 -12px 24px rgba(120, 200, 255, .28),
+      0 20px 40px rgba(5, 30, 70, .35);
+    z-index: 20;
+    touch-action: none;
+  }
+  .back {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background: #fff;
+    color: #000;
+    font-size: 28px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0, 30, 80, .25);
+  }
+  .tabs { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.05;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 40, 100, .55);
+    cursor: pointer;
+  }
+  .tab > * { position: relative; z-index: 1; }
+  .tab img { height: 46px; width: auto; max-width: 92%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 30, 60, .25)); }
+  /* Линза: едет за пальцем плавно, без рывков */
+  .lens {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 25%;
+    border-radius: 28px;
+    z-index: 0;
+    pointer-events: none;
+    transition: transform .45s cubic-bezier(.25, 1.25, .45, 1);
+  }
+  .lens::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    background: radial-gradient(circle at 32% 18%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .3) 55%, rgba(190, 235, 255, .42));
+    box-shadow: inset 0 2px 2px #fff, inset 0 -8px 14px rgba(110, 195, 255, .55), 0 8px 16px rgba(0, 40, 90, .22);
+  }
+  .tab.active { text-shadow: none; color: #0a2a6e; }
+  .tab.locked img { filter: grayscale(1) brightness(.9) opacity(.55); }
+  .tab .lk { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 26px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 14px);
+    transform: translate(-50%, -20px);
+    z-index: 80;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: rgba(214, 38, 74, .92);
+    border: 2px solid #fff;
+    font-size: 15px;
+    font-weight: 900;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
 </head>
 <body>
-  <div class="content">
-    <div><h1>Заглушка события</h1><p>Здесь будет страница события</p></div>
+
+<!-- Фон: текстуры плывут снизу вверх -->
+<div class="flow" id="bg"></div>
+
+<!-- Приветствие: до 4 декабря, отсчёт до 7 декабря -->
+<section class="screen" id="welcome">
+  <div class="title" style="margin-top:40px;font-size:30px">Новогодний эвент</div>
+  <div class="title" style="font-size:36px;margin-top:6px;font-family:Georgia,serif;text-transform:none">«Tulenmas 2»</div>
+  <div class="sub" style="margin-top:36px">До 7 декабря:</div>
+  <div class="timer" id="wTimer"></div>
+  <div class="sub">дней | часов | минут | секунд</div>
+  <button class="event-card" id="openInfo" type="button">
+    <span class="fx flow" data-fx="3"></span>
+    <span class="tree" aria-hidden="true">🎄</span>
+    <span class="txt">Информация об эвенте<small>Нажми, чтобы прочитать</small></span>
+  </button>
+</section>
+
+<!-- Тайный Санта: анкета -->
+<section class="screen" id="santa">
+  <div class="title" style="font-size:22px;margin-top:10px">Напиши анкету<br>для Тайного Санты!</div>
+  <div class="sub">Осталось времени:</div>
+  <div class="timer" id="sTimer" style="margin-top:6px"></div>
+  <div id="santaBody"></div>
+</section>
+
+<!-- Tulenmas Express -->
+<section class="screen" id="express">
+  <div class="title" style="font-size:26px;margin-top:40px">Tulenmas Express</div>
+  <div class="msg">Раздел появится позже</div>
+</section>
+
+<!-- Лавина подарков -->
+<section class="screen" id="gifts">
+  <div class="title" style="font-size:26px;margin-top:40px">Лавина подарков</div>
+  <div class="msg">Раздел появится позже</div>
+</section>
+
+<!-- Главная -->
+<section class="screen" id="home">
+  <!-- Вход (если аккаунта нет в этом браузере) -->
+  <div id="authBox" class="hidden">
+    <div class="title" style="font-size:24px;margin-top:10px">Вход в Чат Тюленчика</div>
+    <div class="sub">Войдите так же, как в приложении</div>
+
+    <div class="authtabs">
+      <button class="atab on" id="atReg" type="button">📝 Регистрация</button>
+      <button class="atab" id="atLogin" type="button">🚪 Вход</button>
+    </div>
+
+    <div class="card" id="aReg">
+      <div class="sub" id="aStep" style="margin-top:0">Шаг 1 из 3</div>
+      <div data-st="1">
+        <div class="lbl2">👤 Как вас зовут?</div>
+        <input class="inp" id="rName" maxlength="30" placeholder="Имя">
+        <button class="btn gold" data-nx="1" type="button">Дальше ➜</button>
+      </div>
+      <div data-st="2" class="hidden">
+        <div class="lbl2">🏷️ Придумайте TulenID</div>
+        <input class="inp" id="rApp" maxlength="20" placeholder="например, vika_mog">
+        <div class="sm">Латиница, цифры и _ (3–20 символов)</div>
+        <div class="row2">
+          <button class="btn" data-bk="2" type="button">⬅ Назад</button>
+          <button class="btn gold" data-nx="2" type="button">Дальше ➜</button>
+        </div>
+      </div>
+      <div data-st="3" class="hidden">
+        <div class="lbl2">✈️ Telegram-username</div>
+        <input class="inp" id="rTg" maxlength="33" placeholder="@username">
+        <div class="sm">Перед отправкой откройте @tulenchik_helper_bot и нажмите /start</div>
+        <div class="row2">
+          <button class="btn" data-bk="3" type="button">⬅ Назад</button>
+          <button class="btn gold" id="rSend" type="button">Отправить</button>
+        </div>
+      </div>
+      <div id="rErr"></div>
+    </div>
+
+    <div class="card hidden" id="aLogin">
+      <div class="lbl2">🔑 Ваш TulenID</div>
+      <input class="inp" id="lApp" maxlength="20" placeholder="Введите ваш TulenID">
+      <button class="btn gold" id="lBtn" type="button">✅ Подтвердить вход через Телеграм</button>
+      <button class="link" id="fBtn" type="button">Забыли TulenID?</button>
+      <div class="sm">Бот пришлёт запрос в Telegram. Вход будет только после вашего подтверждения.</div>
+      <div id="lErr"></div>
+    </div>
+
+    <div class="card hidden" id="aForgot">
+      <div class="lbl2">✈️ Telegram-username, привязанный к профилю</div>
+      <input class="inp" id="fTg" maxlength="33" placeholder="@username">
+      <button class="btn gold" id="fSend" type="button">Отправить в Telegram</button>
+      <button class="link" id="fBack" type="button">⬅ Назад ко входу</button>
+      <div id="fErr"></div>
+    </div>
+
+    <div class="card hidden" id="aNewId">
+      <div class="lbl2">🎫 Новый TulenID</div>
+      <input class="inp" id="nId" maxlength="20" placeholder="Например, vika_new">
+      <div class="sm">Латиница, цифры и _ (3–20 символов). Менять можно раз в 7 дней.</div>
+      <button class="btn gold" id="nSave" type="button">Сохранить</button>
+      <div id="nErr"></div>
+    </div>
   </div>
 
-  <button id="backBtn" type="button" aria-label="Назад в приложение">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" fill="#000"/></svg>
-  </button>
+  <!-- Профиль -->
+  <div id="profileBox" class="hidden">
+    <div class="prof">
+      <div class="av empty" id="avatar" role="button" tabindex="0" aria-label="Поменять фото"></div>
+      <div class="pinfo">
+        <div class="pname" id="name" role="button" tabindex="0">—</div>
+        <div class="ptid"><img src="https://i.postimg.cc/50xwDQfv/IMG-5430.png" alt=""><span id="tid"></span></div>
+      </div>
+    </div>
 
-  <script>
-    document.getElementById('backBtn').addEventListener('click', function () {
-      if (window.parent && window.parent !== window) {
-        // Сайт открыт внутри приложения: просим приложение закрыть эту страницу
-        window.parent.postMessage({ type: 'tulenchik:close' }, '*');
+    <div class="bal">
+      <div class="lbl">БАЛАНС TulenmasCandy:</div>
+      <div class="vrow">
+        <span class="val" id="candy">0</span>
+        <img src="https://i.postimg.cc/k5Rbzx7t/0D1FE365-BEBC-45DE-B474-68D1B195F3AC.png" alt="">
+      </div>
+    </div>
+
+    <div class="bal">
+      <div class="lbl">БАЛАНС TulenmasTicket:</div>
+      <div class="vrow">
+        <span class="val" id="ticket">0</span>
+        <img src="https://i.postimg.cc/yN3ZtF7W/57CB7C58-1823-4D27-9C3B-0F921F666555.png" alt="">
+      </div>
+    </div>
+
+    <div class="info-title">-ПОЛНАЯ ИНФОРМАЦИЯ О ЭВЕНТЕ-</div>
+    <button class="event-card" id="openInfo2" type="button">
+      <span class="fx flow" data-fx="3"></span>
+      <span class="tree" aria-hidden="true">🎄</span>
+      <span class="txt">Эвент «Tulenmas 2»<small>Нажми, чтобы прочитать</small></span>
+    </button>
+  </div>
+
+  <div id="homeErr"></div>
+</section>
+
+<input type="file" id="avFile" accept="image/*" hidden>
+
+<!-- Ожидание подтверждения в Telegram -->
+<div class="modal hidden" id="waitOv">
+  <div class="sheet">
+    <div class="spinner" aria-hidden="true">⏳</div>
+    <p id="waitTxt">⏳</p>
+    <button class="btn" id="waitCancel" type="button">Отмена</button>
+  </div>
+</div>
+
+<!-- Окно информации об эвенте -->
+<div class="modal hidden" id="infoModal">
+  <div class="sheet">
+    <div class="title" style="font-size:22px">Информация об эвенте</div>
+    <p>Подробная информация появится здесь позже.</p>
+    <button class="btn gold" id="closeInfo" type="button">Понятно</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="lockModal">
+  <div class="sheet">
+    <p style="font-size:20px;margin:6px 0 16px">Событие будет доступно с 7 декабря!</p>
+    <button class="btn gold" id="lockOk" type="button">Понятно</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Шкала: жидкое стекло, стрелка возвращает в приложение -->
+<nav class="dock" id="dock">
+  <button class="back" id="back" type="button" aria-label="Назад в приложение">⬅</button>
+  <div class="tabs" id="tabs">
+    <div class="lens" id="lens"></div>
+    <div class="tab" data-s="santa"><img src="https://i.postimg.cc/hPmNDYMr/01B50E69-A6EB-4D30-904A-1AE0750A6BF3.png" alt=""><span>Тайный Санта</span></div>
+    <div class="tab" data-s="express"><span class="lk">⏳</span><img src="https://i.postimg.cc/XY0mpgDP/091A05A9-F787-44A0-9D7E-13A778B2F836.png" alt=""><span>Tulenmas Express</span></div>
+    <div class="tab" data-s="gifts"><span class="lk">⏳</span><img src="https://i.postimg.cc/gkh1z7Np/A5948BFE-CF21-43BF-AE11-2721DBFD9616.png" alt=""><span>Лавина Подарков</span></div>
+    <div class="tab" data-s="home"><img src="https://i.postimg.cc/cLN2rc52/3848F088-8A89-4069-A160-8AB0BFE38917.png" alt=""><span>Главная</span></div>
+  </div>
+</nav>
+
+<script>
+  /* =========================================================
+     Адреса и настройки
+     ========================================================= */
+  const MAIN_WORKER = 'https://tyulen-bot.markbartolomeev.workers.dev';
+  const TULENMAS_API = 'https://tulenmas-api.markbartolomeev.workers.dev';
+  const MAIN_APP = '../chat_tulenchika/';
+  const EVENT_URL = 'https://telegra.ph/NOVYJ-EHVENT---Tulenmas-2-11-29';
+  const TOKEN_KEY = 'tyulenchik.token.v2';
+  const TEX = [
+    'https://i.postimg.cc/sg8j0FB8/33AE8ECA-8046-4263-8325-172ECBEB2923.png',
+    'https://i.postimg.cc/Sx5St0XP/F66BD887-33F2-43BD-8DD8-A1C2BA1AA5CE.png'
+  ];
+  const OPEN = Date.parse('2026-12-04T00:00:00+03:00');
+  const DEADLINE = Date.parse('2026-12-07T00:00:00+03:00');
+  // ТЕСТ: true — все разделы открыты сразу. Для боевого режима поставьте false
+  const TEST_MODE = true;
+  const QUESTIONS = [
+    '1. Мой(-и) фандом(-ы):',
+    '2. Чтобы хотел(-а) получить в подарок:',
+    '3. Не хочу в подарке:',
+    '4. Не нравится (персонажи/фандомы):',
+    '5. Уже есть:'
+  ];
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  // Разделы, которые закрыты до 7 декабря
+  const LOCKED = ['express', 'gifts'];
+  function isLocked(name) { return LOCKED.includes(name) && Date.now() < DEADLINE; }
+  function refreshLocks() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('locked', isLocked(t.dataset.s)));
+  }
+  refreshLocks();
+  setInterval(refreshLocks, 60000);
+
+  function phase() {
+    if (TEST_MODE) return 'open';
+    const n = Date.now();
+    return n < OPEN ? 'before' : (n < DEADLINE ? 'open' : 'closed');
+  }
+  function getToken() { try { return localStorage.getItem(TOKEN_KEY); } catch (_) { return null; } }
+
+  let toastT = null;
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* =========================================================
+     Текстуры: колонки, которые едут вверх и зацикливаются
+     ========================================================= */
+  function seeded(seed) {
+    let s = seed;
+    return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  }
+  // Шаг между текстурами по вертикали, px. Меньше шаг — плотнее.
+  const STEP = 96;
+  function makeStack(tiles, laneW, rnd, lane) {
+    const stack = document.createElement('div');
+    stack.className = 'fstack';
+    for (let i = 0; i < tiles; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'fcell';
+      cell.style.height = STEP + 'px';
+      const img = document.createElement('img');
+      img.src = TEX[(i + lane) % 2];
+      img.alt = '';
+      img.style.width = '34px';
+      cell.append(img);
+      stack.append(cell);
+    }
+    return stack;
+  }
+  // side — сторона квадрата, lanes — количество колонок
+  function buildFlow(host, side, lanes, seedBase) {
+    host.textContent = '';
+    const sq = document.createElement('div');
+    sq.className = 'fsq';
+    sq.style.width = side + 'px';
+    sq.style.height = side + 'px';
+    const laneW = side / lanes;
+    const tiles = Math.ceil(side / STEP) + 1;
+    const stackH = tiles * STEP;
+    for (let c = 0; c < lanes; c++) {
+      const rnd = seeded(seedBase + c * 131);
+      const col = document.createElement('div');
+      col.className = 'fcol';
+      col.style.left = (c * laneW) + 'px';
+      col.style.width = laneW + 'px';
+      col.style.animationDuration = (stackH / 18).toFixed(1) + 's';
+      col.style.animationDelay = '0s';
+      // Случайный сдвиг по вертикали, чтобы колонки не совпадали по рядам
+      const a = makeStack(tiles, laneW, rnd, c);
+      a.style.marginTop = ((c % 2) * STEP / 2) + 'px';
+      const b = a.cloneNode(true);
+      col.append(a, b);
+      sq.append(col);
+    }
+    host.append(sq);
+  }
+  // Фон: квадрат с запасом, 20 узких колонок — текстуры заполняют весь экран
+  buildFlow($('bg'), Math.ceil(1.5 * Math.max(window.innerWidth, window.innerHeight)), 20, 11);
+  // Кнопки эвента: 10 колонок
+  document.querySelectorAll('[data-fx]').forEach((el, i) => buildFlow(el, 560, 10, 101 + i * 17));
+
+  /* =========================================================
+     Таймеры
+     ========================================================= */
+  function fillTimer(el, target) {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    el.textContent = '';
+    [[d, 'дней'], [h, 'часов'], [m, 'минут'], [s, 'секунд']].forEach(([v, l]) => {
+      const u = document.createElement('div');
+      u.className = 'u';
+      const n = document.createElement('div');
+      n.className = 'n';
+      n.textContent = pad(v);
+      const lb = document.createElement('div');
+      lb.className = 'l';
+      lb.textContent = l;
+      u.append(n, lb);
+      el.append(u);
+    });
+  }
+  setInterval(() => {
+    fillTimer($('wTimer'), DEADLINE);
+    fillTimer($('sTimer'), DEADLINE);
+  }, 1000);
+  fillTimer($('wTimer'), DEADLINE);
+  fillTimer($('sTimer'), DEADLINE);
+
+  /* =========================================================
+     Экраны и шкала
+     ========================================================= */
+  const SCREENS = ['santa', 'express', 'gifts', 'home'];
+  let current = null;
+
+  function show(name) {
+    if (phase() === 'before' && !TEST_MODE) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $('welcome').classList.add('active');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      toast('Разделы откроются 4 декабря');
+      return;
+    }
+    if (isLocked(name)) {
+      $('lockModal').classList.remove('hidden');
+      setLens(SCREENS.indexOf(current || 'home'), true);
+      return;
+    }
+    current = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(name).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.s === name));
+    setLens(SCREENS.indexOf(name), true);
+    if (name === 'santa') loadSanta();
+    if (name === 'home') loadHome();
+  }
+
+
+  // Линза движется за пальцем плавно; раздел меняется, когда палец отпущен
+  let dragging = false;
+  let dragX = 0;
+  let dragW = 1;
+  function setLens(i, animate) {
+    const lens = $('lens');
+    lens.style.transition = animate ? '' : 'none';
+    lens.style.transform = 'translateX(' + (i * 100) + '%)';
+  }
+  function dragTo(clientX) {
+    const r = $('tabs').getBoundingClientRect();
+    dragW = r.width / 4;
+    let x = clientX - r.left - dragW / 2;
+    x = Math.min(3 * dragW, Math.max(0, x));
+    dragX = x;
+    const lens = $('lens');
+    lens.style.transition = 'none';
+    lens.style.transform = 'translateX(' + x + 'px)';
+  }
+  $('tabs').addEventListener('pointerdown', e => {
+    dragging = true;
+    $('tabs').setPointerCapture(e.pointerId);
+    dragTo(e.clientX);
+  });
+  $('tabs').addEventListener('pointermove', e => { if (dragging) dragTo(e.clientX); });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    const idx = Math.min(3, Math.max(0, Math.round(dragX / dragW)));
+    if (SCREENS[idx] === current) setLens(idx, true);
+    else show(SCREENS[idx]);
+  }
+  $('tabs').addEventListener('pointerup', endDrag);
+  $('tabs').addEventListener('pointercancel', endDrag);
+
+  $('back').addEventListener('click', () => { location.href = MAIN_APP; });
+
+  ['openInfo', 'openInfo2'].forEach(id => $(id).addEventListener('click', () => window.open(EVENT_URL, '_blank', 'noopener')));
+  $('lockOk').addEventListener('click', () => $('lockModal').classList.add('hidden'));
+  $('closeInfo').addEventListener('click', () => $('infoModal').classList.add('hidden'));
+
+  /* =========================================================
+     Тайный Санта
+     ========================================================= */
+  async function loadSanta() {
+    const body = $('santaBody');
+    body.textContent = '';
+    const token = getToken();
+    if (!token) {
+      body.innerHTML = '<div class="msg">Войдите в аккаунт на вкладке «Главная», затем вернитесь сюда.</div>';
+      return;
+    }
+    if (phase() === 'before') {
+      body.innerHTML = '<div class="msg">Анкеты откроются 4 декабря</div>';
+      return;
+    }
+    try {
+      const res = await fetch(TULENMAS_API + '/answers', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.status === 401) { body.innerHTML = '<div class="msg">Войдите в аккаунт на вкладке «Главная».</div>'; return; }
+      const data = await res.json();
+      if (data.assignment) {
+        renderAssignment(data.assignment);
+      } else if (data.drawn && !data.participated) {
+        body.insertAdjacentHTML('beforeend', '<div class="msg">Жеребьёвка прошла. Ты в ней не участвовал(а).</div>');
       } else {
-        // Сайт открыт отдельно: возвращаемся в приложение
-        window.location.href = 'https://markbartolomeev-blip.github.io/chat_tulenchika/';
+        renderForm(data.answers, data.saved, data.phase);
+      }
+      if (TEST_MODE) addTestDraw(body);
+    } catch (_) {
+      body.innerHTML = '<div class="err">Нет связи с сервером, попробуйте позже</div>';
+    }
+  }
+
+  const RESULT_LABELS = [
+    '1) Мои фандомы:',
+    '2) Чтобы хотел(-а) получить в подарок',
+    '3) Не хочу в подарке:',
+    '4) Не нравится (персонажи/фандомы):',
+    '5) Уже есть:'
+  ];
+  function renderAssignment(a) {
+    const body = $('santaBody');
+    body.textContent = '';
+    const title = document.createElement('div');
+    title.className = 'asg-title';
+    title.textContent = 'Ты Тайный Санта для:';
+    const tag = document.createElement('div');
+    tag.className = 'asg-tag';
+    tag.textContent = a.name;
+    const sub = document.createElement('div');
+    sub.className = 'asg-sub';
+    sub.textContent = 'Его/её анкета:';
+    body.append(title, tag, sub);
+    RESULT_LABELS.forEach((lab, i) => {
+      const q = document.createElement('div');
+      q.className = 'asg-q';
+      q.textContent = lab;
+      const v = document.createElement('div');
+      v.className = 'asg-a';
+      v.textContent = (a.answers && a.answers[i]) || '—';
+      body.append(q, v);
+    });
+    if (TEST_MODE) addTestDraw(body);
+  }
+
+  // Кнопка для теста: запускает жеребьёвку между участниками с анкетами
+  function addTestDraw(body) {
+    const b = document.createElement('button');
+    b.className = 'btn gold';
+    b.type = 'button';
+    b.textContent = 'Жеребьёвка (тест)';
+    b.addEventListener('click', async () => {
+      const key = prompt('Ключ администратора:');
+      if (!key) return;
+      b.disabled = true;
+      try {
+        const r = await fetch(TULENMAS_API + '/draw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+          body: JSON.stringify({ key, force: true })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { toast('Жеребьёвка проведена'); loadSanta(); }
+        else toast(d.error || 'Ошибка жеребьёвки');
+      } catch (_) {
+        toast('Нет связи с сервером');
+      }
+      b.disabled = false;
+    });
+    body.append(b);
+  }
+
+  function autosize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = (ta.scrollHeight + 4) + 'px';
+  }
+
+  function renderForm(answers, saved, ph) {
+    const body = $('santaBody');
+    const locked = saved || ph !== 'open';
+    const card = document.createElement('div');
+    card.className = 'anketa';
+    const h = document.createElement('h3');
+    h.textContent = 'МОЯ АНКЕТА:';
+    card.append(h);
+
+    const areas = [];
+    QUESTIONS.forEach((q, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'q';
+      wrap.textContent = q;
+      const ta = document.createElement('textarea');
+      ta.disabled = locked;
+      ta.value = answers ? (answers[i] || '') : '';
+      ta.addEventListener('input', () => autosize(ta));
+      areas.push(ta);
+      wrap.append(ta);
+      card.append(wrap);
+      setTimeout(() => autosize(ta), 0);
+    });
+    body.append(card);
+
+    if (saved) {
+      body.insertAdjacentHTML('beforeend', '<div class="msg">Анкета сохранена ✅</div>');
+      return;
+    }
+    if (ph !== 'open') {
+      body.insertAdjacentHTML('beforeend', '<div class="msg">Время для анкет закончилось</div>');
+      return;
+    }
+
+    const warn = document.createElement('div');
+    warn.className = 'warn';
+    warn.textContent = 'Учти, после сохранения уже не получится изменить анкету!';
+    const btn = document.createElement('button');
+    btn.className = 'btn gold';
+    btn.type = 'button';
+    btn.textContent = 'СОХРАНИТЬ!';
+    const err = document.createElement('div');
+    btn.addEventListener('click', async () => {
+      const values = areas.map(a => a.value.trim());
+      if (!values.some(v => v)) { err.className = 'err'; err.textContent = 'Заполните хотя бы один пункт'; return; }
+      if (!confirm('Сохранить анкету? После этого её нельзя будет изменить.')) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(TULENMAS_API + '/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+          body: JSON.stringify({ answers: values })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) { loadSanta(); toast('Анкета сохранена ✅'); }
+        else { err.className = 'err'; err.textContent = data.error || 'Не получилось сохранить'; btn.disabled = false; }
+      } catch (_) {
+        err.className = 'err';
+        err.textContent = 'Нет связи с сервером, попробуйте позже';
+        btn.disabled = false;
       }
     });
-  </script>
+    body.append(btn, warn, err);
+  }
+
+  /* =========================================================
+     Вход (тот же сервер и те же шаги, что в приложении)
+     ========================================================= */
+  function setAuthMode(on) {
+    $('authBox').classList.toggle('hidden', !on);
+    $('profileBox').classList.toggle('hidden', on);
+  }
+  function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (_) {} }
+  async function api(method, path, body) {
+    const r = await fetch(MAIN_WORKER + path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let d = {};
+    try { d = await r.json(); } catch (_) {}
+    return { ok: r.ok, status: r.status, data: d };
+  }
+  let waitCancelled = false;
+  function showWaitBox(text) {
+    $('waitTxt').textContent = text;
+    $('waitOv').classList.remove('hidden');
+    waitCancelled = false;
+  }
+  function hideWaitBox() { $('waitOv').classList.add('hidden'); }
+  $('waitCancel').addEventListener('click', () => { waitCancelled = true; hideWaitBox(); });
+  function waitConfirm(id) {
+    return new Promise(resolve => {
+      const started = Date.now();
+      const t = setInterval(async () => {
+        if (waitCancelled) { clearInterval(t); return resolve({ status: 'cancelled' }); }
+        if (Date.now() - started > 190000) { clearInterval(t); return resolve({ status: 'expired' }); }
+        const r = await api('GET', '/status?id=' + encodeURIComponent(id));
+        if (r.ok && r.data.status !== 'pending') { clearInterval(t); resolve(r.data); }
+      }, 2000);
+    });
+  }
+  function afterLogin(res) {
+    setToken(res.token);
+    hideWaitBox();
+    loadHome();
+    toast('Вы вошли ✅');
+  }
+  function aErr(id, msg) { $(id).innerHTML = msg ? `<div class="err">${msg}</div>` : ''; }
+  function showAuthCard(id) {
+    ['aReg', 'aLogin', 'aForgot', 'aNewId'].forEach(c => $(c).classList.toggle('hidden', c !== id));
+  }
+  function setAtab(which) {
+    $('atReg').classList.toggle('on', which === 'reg');
+    $('atLogin').classList.toggle('on', which === 'login');
+    showAuthCard(which === 'reg' ? 'aReg' : 'aLogin');
+  }
+  $('atReg').addEventListener('click', () => setAtab('reg'));
+  $('atLogin').addEventListener('click', () => setAtab('login'));
+
+  // Регистрация по шагам
+  const reg = { step: 1, name: '', app: '' };
+  function regStep(n) {
+    reg.step = n;
+    document.querySelectorAll('#aReg [data-st]').forEach(el => el.classList.toggle('hidden', Number(el.dataset.st) !== n));
+    $('aStep').textContent = 'Шаг ' + n + ' из 3';
+  }
+  document.querySelectorAll('[data-nx]').forEach(b => b.addEventListener('click', () => {
+    const n = Number(b.dataset.nx);
+    if (n === 1) {
+      const v = $('rName').value.trim();
+      if (!v) return aErr('rErr', 'Напишите имя');
+      reg.name = v.slice(0, 30);
+    }
+    if (n === 2) {
+      const v = $('rApp').value.trim();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(v)) return aErr('rErr', 'TulenID: 3–20 символов, латиница, цифры или _');
+      reg.app = v;
+    }
+    aErr('rErr', '');
+    regStep(n + 1);
+  }));
+  document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => {
+    aErr('rErr', '');
+    regStep(Number(b.dataset.bk) - 1);
+  }));
+  $('rSend').addEventListener('click', async () => {
+    const tg = $('rTg').value.trim().replace(/^@/, '');
+    if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) return aErr('rErr', 'Telegram-username: 5–32 символов, начинается с буквы');
+    $('rSend').disabled = true;
+    aErr('rErr', '');
+    showWaitBox('⏳ Отправляем запрос в Telegram...');
+    const s = await api('POST', '/register/start', { name: reg.name, app: reg.app, tg });
+    if (!s.ok) {
+      hideWaitBox();
+      $('rSend').disabled = false;
+      return aErr('rErr', s.data.error === 'start_bot'
+        ? '🤖 Откройте @tulenchik_helper_bot, нажмите /start и попробуйте снова'
+        : '⚠️ ' + (s.data.error || 'Ошибка, попробуйте позже'));
+    }
+    showWaitBox('⏳ Подтвердите создание аккаунта в Telegram');
+    const res = await waitConfirm(s.data.id);
+    $('rSend').disabled = false;
+    if (res.status === 'yes' && res.token) return afterLogin(res);
+    hideWaitBox();
+    if (res.status === 'no') aErr('rErr', '🚫 Отменено в Telegram');
+    else if (res.status === 'expired') aErr('rErr', '⏳ Время вышло, попробуйте ещё раз');
+  });
+
+  // Вход по TulenID
+  $('lBtn').addEventListener('click', async () => {
+    const app = $('lApp').value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(app)) return aErr('lErr', '🔍 Введите ваш TulenID');
+    $('lBtn').disabled = true;
+    aErr('lErr', '');
+    showWaitBox('⏳ Отправляем запрос в Telegram...');
+    const s = await api('POST', '/login/start', { app });
+    if (!s.ok) {
+      hideWaitBox();
+      $('lBtn').disabled = false;
+      return aErr('lErr', s.data.error === 'start_bot'
+        ? '🤖 Откройте @tulenchik_helper_bot, нажмите /start и попробуйте снова'
+        : '🔍 Такого TulenID нет. Сначала зарегистрируйтесь');
+    }
+    showWaitBox('⏳ Подтвердите вход в Telegram');
+    const res = await waitConfirm(s.data.id);
+    $('lBtn').disabled = false;
+    if (res.status === 'yes' && res.token) return afterLogin(res);
+    hideWaitBox();
+    if (res.status === 'no') aErr('lErr', '🚫 Отменено в Telegram');
+    else if (res.status === 'expired') aErr('lErr', '⏳ Время вышло, войдите снова');
+  });
+
+  // Забыли TulenID
+  let grantId = '';
+  $('fBtn').addEventListener('click', () => showAuthCard('aForgot'));
+  $('fBack').addEventListener('click', () => showAuthCard('aLogin'));
+  $('fSend').addEventListener('click', async () => {
+    const tg = $('fTg').value.trim().replace(/^@/, '');
+    if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) return aErr('fErr', 'Введите Telegram-username, привязанный к профилю');
+    aErr('fErr', '');
+    showWaitBox('⏳ Отправляем запрос в Telegram...');
+    const s = await api('POST', '/forgot/start', { tg });
+    if (!s.ok) {
+      hideWaitBox();
+      return aErr('fErr', s.data.error === 'start_bot'
+        ? '🤖 Откройте @tulenchik_helper_bot, нажмите /start и попробуйте снова'
+        : '🔍 ' + (s.data.error || 'Аккаунт не найден'));
+    }
+    showWaitBox('⏳ Ответьте на сообщение бота в Telegram');
+    const res = await waitConfirm(s.data.id);
+    hideWaitBox();
+    if (res.status === 'yes' && res.grant) { grantId = res.grant; showAuthCard('aNewId'); }
+    else if (res.status === 'no') { toast('Ничего не изменилось'); showAuthCard('aLogin'); }
+    else if (res.status === 'expired') aErr('fErr', '⏳ Время вышло, попробуйте ещё раз');
+  });
+  $('nSave').addEventListener('click', async () => {
+    const id = $('nId').value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(id)) return aErr('nErr', 'TulenID: 3–20 символов, латиница, цифры или _');
+    const r = await api('POST', '/tulenid/change', { grant: grantId, tulenid: id });
+    if (r.ok && r.data.token) { grantId = ''; afterLogin(r.data); }
+    else aErr('nErr', r.status === 410 ? '⏳ Время вышло, начните восстановление заново' : '⚠️ ' + (r.data.error || 'Не получилось сохранить'));
+  });
+
+  /* =========================================================
+     Главная: профиль
+     ========================================================= */
+  async function loadHome() {
+    const token = getToken();
+    if (!token) {
+      setAuthMode(true);
+      setAtab('reg');
+      regStep(1);
+      return;
+    }
+    setAuthMode(false);
+    try {
+      const res = await fetch(MAIN_WORKER + '/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) { setAuthMode(true); setAtab('login'); return; }
+      const u = (await res.json()).user;
+      $('name').textContent = u.name;
+      $('tid').textContent = u.app;
+      const av = $('avatar');
+      av.classList.toggle('empty', !u.avatar);
+      av.style.backgroundImage = u.avatar ? `url("${u.avatar}")` : '';
+    } catch (_) {
+      $('homeErr').innerHTML = '<div class="err">Нет связи с сервером</div>';
+    }
+  }
+
+  async function saveField(fields) {
+    const res = await fetch(MAIN_WORKER + '/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+      body: JSON.stringify(fields)
+    });
+    if (!res.ok) throw new Error('save');
+    return res.json();
+  }
+  $('name').addEventListener('click', async () => {
+    const v = prompt('Новое имя:', $('name').textContent);
+    if (!v || !v.trim()) return;
+    try { await saveField({ name: v.trim().slice(0, 30) }); loadHome(); toast('Имя сохранено'); }
+    catch (_) { toast('Не получилось сохранить имя'); }
+  });
+  $('avatar').addEventListener('click', () => $('avFile').click());
+  $('avFile').addEventListener('change', () => {
+    const f = $('avFile').files[0];
+    $('avFile').value = '';
+    if (!f || !f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const size = 256;
+        const side = Math.min(img.width, img.height);
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        try { await saveField({ avatar: c.toDataURL('image/jpeg', 0.85) }); loadHome(); toast('Фото сохранено'); }
+        catch (_) { toast('Не получилось сохранить фото'); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  /* =========================================================
+     Старт
+     ========================================================= */
+  if (phase() === 'before' || TEST_MODE) {
+    $('welcome').classList.add('active');
+  } else {
+    show('home');
+  }
+</script>
 </body>
 </html>
