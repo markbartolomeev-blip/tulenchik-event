@@ -294,18 +294,45 @@
   /* Результат жеребьёвки */
   .asg-title { text-align: center; font-weight: 900; font-size: 24px; line-height: 1.1; text-transform: uppercase; margin-top: 22px; text-shadow: 0 4px 0 rgba(0, 20, 70, .35), 0 6px 10px rgba(0, 20, 70, .3); }
   .asg-tag {
+    position: relative;
     display: block;
     width: fit-content;
-    margin: 18px auto 6px;
-    padding: 14px 30px;
+    margin: 18px auto 12px;
+    padding: 16px 34px 16px 58px;
     background: #c8a06a;
     color: #000;
     font-weight: 900;
     font-size: 40px;
-    border-radius: 10px;
-    box-shadow: 0 6px 0 rgba(90, 60, 20, .35);
     text-transform: uppercase;
+    clip-path: polygon(16% 0, 100% 0, 100% 100%, 16% 100%, 0 50%);
   }
+  .asg-tag::before {
+    content: "";
+    position: absolute;
+    left: 7%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: #1f5fbf;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, .4);
+  }
+  .asg-btn { display: block; width: fit-content; margin: 0 auto; padding: 12px 22px; }
+  /* Окно профиля */
+  .pm-av {
+    width: 110px; height: 110px; margin: 0 auto;
+    border-radius: 50%; border: 4px solid #000;
+    background: #d6d6d6 center/cover no-repeat; position: relative; overflow: hidden;
+  }
+  .pm-av.empty::before, .pm-av.empty::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: #fff; }
+  .pm-av.empty::before { width: 38px; height: 38px; border-radius: 50%; top: 16px; }
+  .pm-av.empty::after { width: 68px; height: 38px; border-radius: 50% 50% 0 0; bottom: -10px; }
+  .pm-name { text-align: center; font-weight: 900; font-size: 30px; margin-top: 14px; text-shadow: 0 4px 0 rgba(0, 20, 70, .35); word-break: break-word; }
+  .pm-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-weight: 900; font-size: 20px; }
+  .pm-row img { width: 30px; height: 30px; object-fit: contain; }
+  .pm-tid { font-family: ui-monospace, Menlo, monospace; }
+  .pm-tg { color: #fff; text-decoration: none; }
   .asg-sub { text-align: center; font-weight: 900; font-size: 22px; margin-top: 26px; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 20, 70, .35); }
   .asg-q { color: #ffe600; font-weight: 900; font-size: 19px; margin-top: 16px; text-shadow: 0 2px 0 rgba(90, 60, 0, .35); }
   .asg-a { color: #fff; font-weight: 900; font-size: 19px; line-height: 1.3; white-space: pre-wrap; word-break: break-word; text-shadow: 0 2px 0 rgba(0, 20, 70, .35); }
@@ -397,6 +424,7 @@
   }
   .tab.active { text-shadow: none; color: #0a2a6e; }
   .tab.locked img { filter: grayscale(1) brightness(.9) opacity(.55); }
+  .tab:not(.locked) .lk { display: none; }
   .tab .lk { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 26px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
 
   .toast {
@@ -583,9 +611,19 @@
   </div>
 </div>
 
+<div class="modal hidden" id="pModal">
+  <div class="sheet">
+    <div class="pm-av empty" id="pmAv"></div>
+    <div class="pm-name" id="pmName"></div>
+    <div class="pm-row"><img src="https://i.postimg.cc/50xwDQfv/IMG-5430.png" alt=""><span class="pm-tid" id="pmTid"></span></div>
+    <a class="pm-row pm-tg" id="pmTgLink" target="_blank" rel="noopener"><img src="https://i.postimg.cc/26mY4rrc/IMG-1801.png" alt=""><span id="pmTg">—</span></a>
+    <button class="btn gold" id="pmClose" type="button">Закрыть</button>
+  </div>
+</div>
+
 <div class="modal hidden" id="lockModal">
   <div class="sheet">
-    <p style="font-size:20px;margin:6px 0 16px">Событие будет доступно с 7 декабря!</p>
+    <p id="lockText" style="font-size:20px;margin:6px 0 16px"></p>
     <button class="btn gold" id="lockOk" type="button">Понятно</button>
   </div>
 </div>
@@ -597,7 +635,7 @@
   <button class="back" id="back" type="button" aria-label="Назад в приложение">⬅</button>
   <div class="tabs" id="tabs">
     <div class="lens" id="lens"></div>
-    <div class="tab" data-s="santa"><img src="https://i.postimg.cc/hPmNDYMr/01B50E69-A6EB-4D30-904A-1AE0750A6BF3.png" alt=""><span>Тайный Санта</span></div>
+    <div class="tab" data-s="santa"><span class="lk">⏳</span><img src="https://i.postimg.cc/hPmNDYMr/01B50E69-A6EB-4D30-904A-1AE0750A6BF3.png" alt=""><span>Тайный Санта</span></div>
     <div class="tab" data-s="express"><span class="lk">⏳</span><img src="https://i.postimg.cc/XY0mpgDP/091A05A9-F787-44A0-9D7E-13A778B2F836.png" alt=""><span>Tulenmas Express</span></div>
     <div class="tab" data-s="gifts"><span class="lk">⏳</span><img src="https://i.postimg.cc/gkh1z7Np/A5948BFE-CF21-43BF-AE11-2721DBFD9616.png" alt=""><span>Лавина Подарков</span></div>
     <div class="tab" data-s="home"><img src="https://i.postimg.cc/cLN2rc52/3848F088-8A89-4069-A160-8AB0BFE38917.png" alt=""><span>Главная</span></div>
@@ -630,9 +668,14 @@
   ];
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
-  // Разделы, которые закрыты до 7 декабря
-  const LOCKED = ['express', 'gifts'];
-  function isLocked(name) { return LOCKED.includes(name) && Date.now() < DEADLINE; }
+  // Закрытые разделы: до какой даты закрыты и что написать в окне. «Главная» здесь не указана — она всегда открыта.
+  const LOCK_INFO = {
+    santa: { until: OPEN, text: 'Раздел «Тайный Санта» откроется 4 декабря!' },
+    express: { until: DEADLINE, text: 'Событие будет доступно с 7 декабря!' },
+    gifts: { until: DEADLINE, text: 'Событие будет доступно с 7 декабря!' }
+  };
+  // В тестовом режиме замки отключены, чтобы проверять разделы
+  function isLocked(name) { return !TEST_MODE && !!LOCK_INFO[name] && Date.now() < LOCK_INFO[name].until; }
   function refreshLocks() {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('locked', isLocked(t.dataset.s)));
   }
@@ -749,14 +792,8 @@
   let current = null;
 
   function show(name) {
-    if (phase() === 'before' && !TEST_MODE) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      $('welcome').classList.add('active');
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      toast('Разделы откроются 4 декабря');
-      return;
-    }
     if (isLocked(name)) {
+      $('lockText').textContent = LOCK_INFO[name].text;
       $('lockModal').classList.remove('hidden');
       setLens(SCREENS.indexOf(current || 'home'), true);
       return;
@@ -844,6 +881,20 @@
     }
   }
 
+  function openProfile(a) {
+    const av = $('pmAv');
+    av.classList.toggle('empty', !a.avatar);
+    av.style.backgroundImage = a.avatar ? `url("${a.avatar}")` : '';
+    $('pmName').textContent = a.name || 'Участник';
+    $('pmTid').textContent = a.app || '';
+    const tg = (a.tg || '').replace(/^@/, '');
+    $('pmTg').textContent = tg ? '@' + tg : '—';
+    $('pmTgLink').href = tg ? 'https://t.me/' + tg : '#';
+    $('pModal').classList.remove('hidden');
+  }
+  $('pmClose').addEventListener('click', () => $('pModal').classList.add('hidden'));
+  $('pModal').addEventListener('click', e => { if (e.target === $('pModal')) $('pModal').classList.add('hidden'); });
+
   const RESULT_LABELS = [
     '1) Мои фандомы:',
     '2) Чтобы хотел(-а) получить в подарок',
@@ -863,7 +914,12 @@
     const sub = document.createElement('div');
     sub.className = 'asg-sub';
     sub.textContent = 'Его/её анкета:';
-    body.append(title, tag, sub);
+    const pb = document.createElement('button');
+    pb.className = 'btn gold asg-btn';
+    pb.type = 'button';
+    pb.textContent = 'Посмотреть Профиль';
+    pb.addEventListener('click', () => openProfile(a));
+    body.append(title, tag, pb, sub);
     RESULT_LABELS.forEach((lab, i) => {
       const q = document.createElement('div');
       q.className = 'asg-q';
@@ -901,6 +957,29 @@
       b.disabled = false;
     });
     body.append(b);
+
+    const r2 = document.createElement('button');
+    r2.className = 'btn';
+    r2.type = 'button';
+    r2.textContent = 'Сбросить анкеты (тест)';
+    r2.addEventListener('click', async () => {
+      if (!confirm('Удалить все анкеты и результат жеребьёвки?')) return;
+      const key = prompt('Ключ администратора:');
+      if (!key) return;
+      try {
+        const r = await fetch(TULENMAS_API + '/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+          body: JSON.stringify({ key })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { toast('Сброшено: ' + d.deleted + ' записей'); loadSanta(); }
+        else toast(d.error || 'Ошибка сброса');
+      } catch (_) {
+        toast('Нет связи с сервером');
+      }
+    });
+    body.append(r2);
   }
 
   function autosize(ta) {
