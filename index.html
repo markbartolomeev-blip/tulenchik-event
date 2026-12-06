@@ -384,7 +384,7 @@
     cursor: pointer;
     box-shadow: 0 5px 12px rgba(0, 30, 80, .25);
   }
-  .tabs { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
+  .tabs { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, 1fr); height: 100%; }
   .tab {
     position: relative;
     display: flex;
@@ -409,7 +409,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: 25%;
+    width: 50%;
     border-radius: 28px;
     z-index: 0;
     pointer-events: none;
@@ -475,18 +475,6 @@
   <div class="sub">Осталось времени:</div>
   <div class="timer" id="sTimer" style="margin-top:6px"></div>
   <div id="santaBody"></div>
-</section>
-
-<!-- Tulenmas Express -->
-<section class="screen" id="express">
-  <div class="title" style="font-size:26px;margin-top:40px">Tulenmas Express</div>
-  <div class="msg">Раздел появится позже</div>
-</section>
-
-<!-- Лавина подарков -->
-<section class="screen" id="gifts">
-  <div class="title" style="font-size:26px;margin-top:40px">Лавина подарков</div>
-  <div class="msg">Раздел появится позже</div>
 </section>
 
 <!-- Главная -->
@@ -565,23 +553,6 @@
       </div>
     </div>
 
-    <div class="bal">
-      <div class="lbl">БАЛАНС TulenmasCandy:</div>
-      <div class="vrow">
-        <span class="val" id="candy">0</span>
-        <img src="https://i.postimg.cc/k5Rbzx7t/0D1FE365-BEBC-45DE-B474-68D1B195F3AC.png" alt="">
-      </div>
-    </div>
-
-    <div class="bal">
-      <div class="lbl">БАЛАНС TulenmasTicket:</div>
-      <div class="vrow">
-        <span class="val" id="ticket">0</span>
-        <img src="https://i.postimg.cc/yN3ZtF7W/57CB7C58-1823-4D27-9C3B-0F921F666555.png" alt="">
-      </div>
-    </div>
-
-    <div class="info-title">-ПОЛНАЯ ИНФОРМАЦИЯ О ЭВЕНТЕ-</div>
     <button class="event-card" id="openInfo2" type="button">
       <span class="fx flow" data-fx="3"></span>
       <span class="tree" aria-hidden="true">🎄</span>
@@ -637,8 +608,6 @@
   <div class="tabs" id="tabs">
     <div class="lens" id="lens"></div>
     <div class="tab" data-s="santa"><span class="lk">⏳</span><img src="https://markbartolomeev-blip.github.io/tulenchik-event/01B50E69-A6EB-4D30-904A-1AE0750A6BF3.png" alt=""><span>Тайный Санта</span></div>
-    <div class="tab" data-s="express"><span class="lk">⏳</span><img src="https://markbartolomeev-blip.github.io/tulenchik-event/091A05A9-F787-44A0-9D7E-13A778B2F836.png" alt=""><span>Tulenmas Express</span></div>
-    <div class="tab" data-s="gifts"><span class="lk">⏳</span><img src="https://markbartolomeev-blip.github.io/tulenchik-event/A5948BFE-CF21-43BF-AE11-2721DBFD9616.png" alt=""><span>Лавина Подарков</span></div>
     <div class="tab" data-s="home"><img src="https://markbartolomeev-blip.github.io/tulenchik-event/3848F088-8A89-4069-A160-8AB0BFE38917.png" alt=""><span>Главная</span></div>
   </div>
 </nav>
@@ -649,17 +618,16 @@
      ========================================================= */
   const MAIN_WORKER = 'https://tyulen-bot.markbartolomeev.workers.dev';
   const TULENMAS_API = 'https://tulenmas-api.markbartolomeev.workers.dev';
-  const MAIN_APP = '../chat_tulenchika/';
+  const MAIN_APP = 'https://markbartolomeev-blip.github.io/chat_tulenchika/';
+  const ASSET_BASE = 'https://markbartolomeev-blip.github.io/tulenchik-event/';
   const EVENT_URL = 'https://telegra.ph/NOVYJ-EHVENT---Tulenmas-2-11-29';
   const TOKEN_KEY = 'tyulenchik.token.v2';
   const TEX = [
     'https://markbartolomeev-blip.github.io/tulenchik-event/33AE8ECA-8046-4263-8325-172ECBEB2923.png',
     'https://markbartolomeev-blip.github.io/tulenchik-event/F66BD887-33F2-43BD-8DD8-A1C2BA1AA5CE.png'
   ];
-  const OPEN = Date.parse('2026-12-04T00:00:00+03:00');
-  const DEADLINE = Date.parse('2026-12-07T00:00:00+03:00');
-  // ТЕСТ: true — все разделы открыты сразу. Для боевого режима поставьте false
-  const TEST_MODE = false;
+  const OPEN = Date.parse('2026-12-04T00:00:00+04:00');
+  const DEADLINE = Date.parse('2026-12-07T00:00:00+04:00');
   const QUESTIONS = [
     '1. Мой(-и) фандом(-ы):',
     '2. Чтобы хотел(-а) получить в подарок:',
@@ -671,12 +639,9 @@
   const pad = n => String(n).padStart(2, '0');
   // Закрытые разделы: до какой даты закрыты и что написать в окне. «Главная» здесь не указана — она всегда открыта.
   const LOCK_INFO = {
-    santa: { until: OPEN, text: 'Раздел «Тайный Санта» откроется 4 декабря!' },
-    express: { until: DEADLINE, text: 'Событие будет доступно с 7 декабря!' },
-    gifts: { until: DEADLINE, text: 'Событие будет доступно с 7 декабря!' }
+    santa: { until: OPEN, text: 'Раздел «Тайный Санта» откроется 4 декабря!' }
   };
-  // В тестовом режиме замки отключены, чтобы проверять разделы
-  function isLocked(name) { return !TEST_MODE && !!LOCK_INFO[name] && Date.now() < LOCK_INFO[name].until; }
+  function isLocked(name) { return !!LOCK_INFO[name] && Date.now() < LOCK_INFO[name].until; }
   function refreshLocks() {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('locked', isLocked(t.dataset.s)));
   }
@@ -684,7 +649,6 @@
   setInterval(refreshLocks, 60000);
 
   function phase() {
-    if (TEST_MODE) return 'open';
     const n = Date.now();
     return n < OPEN ? 'before' : (n < DEADLINE ? 'open' : 'closed');
   }
@@ -789,7 +753,7 @@
   /* =========================================================
      Экраны и шкала
      ========================================================= */
-  const SCREENS = ['santa', 'express', 'gifts', 'home'];
+  const SCREENS = ['santa', 'home'];
   let current = null;
 
   function show(name) {
@@ -822,9 +786,9 @@
   function dragTo(clientX) {
     $('lens').classList.add('on');
     const r = $('tabs').getBoundingClientRect();
-    dragW = r.width / 4;
+    dragW = r.width / SCREENS.length;
     let x = clientX - r.left - dragW / 2;
-    x = Math.min(3 * dragW, Math.max(0, x));
+    x = Math.min((SCREENS.length - 1) * dragW, Math.max(0, x));
     dragX = x;
     const lens = $('lens');
     lens.style.transition = 'none';
@@ -839,7 +803,7 @@
   function endDrag() {
     if (!dragging) return;
     dragging = false;
-    const idx = Math.min(3, Math.max(0, Math.round(dragX / dragW)));
+    const idx = Math.min(SCREENS.length - 1, Math.max(0, Math.round(dragX / dragW)));
     if (SCREENS[idx] === current) setLens(idx, true);
     else show(SCREENS[idx]);
   }
@@ -878,7 +842,6 @@
       } else {
         renderForm(data.answers, data.saved, data.phase);
       }
-      if (TEST_MODE) addTestDraw(body);
     } catch (_) {
       body.innerHTML = '<div class="err">Нет связи с сервером, попробуйте позже</div>';
     }
@@ -932,34 +895,6 @@
       v.textContent = (a.answers && a.answers[i]) || '—';
       body.append(q, v);
     });
-    if (TEST_MODE) addTestDraw(body);
-  }
-
-  // Кнопка для теста: запускает жеребьёвку между участниками с анкетами
-  function addTestDraw(body) {
-    const b = document.createElement('button');
-    b.className = 'btn gold';
-    b.type = 'button';
-    b.textContent = 'Жеребьёвка (тест)';
-    b.addEventListener('click', async () => {
-      const key = prompt('Ключ администратора:');
-      if (!key) return;
-      b.disabled = true;
-      try {
-        const r = await fetch(TULENMAS_API + '/draw', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
-          body: JSON.stringify({ key, force: true })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok) { toast('Жеребьёвка проведена'); loadSanta(); }
-        else toast(d.error || 'Ошибка жеребьёвки');
-      } catch (_) {
-        toast('Нет связи с сервером');
-      }
-      b.disabled = false;
-    });
-    body.append(b);
   }
 
   function autosize(ta) {
@@ -1257,7 +1192,7 @@
   /* =========================================================
      Старт
      ========================================================= */
-  if (phase() === 'before' || TEST_MODE) {
+  if (phase() === 'before') {
     $('welcome').classList.add('active');
   } else {
     show('home');
