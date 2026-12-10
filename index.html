@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -92,6 +92,64 @@
   .screen::-webkit-scrollbar { display: none; }
   .screen.active { display: block; }
   .hidden { display: none !important; }
+  /* ---------- Снег: постоянно идёт поверх фона, не мешает нажатиям ---------- */
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+  .flake { position: absolute; top: -20px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .8); animation-name: snowFall; animation-timing-function: linear; animation-iteration-count: infinite; }
+  @keyframes snowFall {
+    0% { transform: translate3d(0, -20px, 0); }
+    50% { transform: translate3d(14px, 50vh, 0); }
+    100% { transform: translate3d(-6px, 105vh, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .flake { display: none; } }
+  /* ---------- Адвент-календарь ---------- */
+  #advent { padding: 6px 10px 120px; }
+  .adv-card { position: relative; overflow: hidden; background: linear-gradient(180deg, #ff3434, #b80000); border: 4px solid #fff; border-radius: 34px; padding: 16px 12px 22px; box-shadow: 0 8px 0 rgba(0, 30, 80, .25); }
+  .adv-card .fx { position: absolute; inset: 0; opacity: .5; }
+  .adv-card > :not(.fx) { position: relative; z-index: 1; }
+  .adv-ic { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; }
+  .adv-ic-sm { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+  .candy-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
+  .adv-title { text-align: center; color: #fff; font-weight: 900; font-size: 26px; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+  .adv-sub { text-align: center; color: #fff; font-weight: 900; font-size: 15px; margin: 4px 0 14px; }
+  .adv-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 64px 12px; align-items: start; }
+  .adv-cell { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .adv-tile { width: 100%; aspect-ratio: 2 / 3; border: 2.5px solid #fff; border-radius: 10px; background-size: cover; background-position: center; cursor: pointer; padding: 0; position: relative; transition: transform .25s ease, box-shadow .25s ease; color: #fff; font: 900 18px Nunito, system-ui, sans-serif; }
+  .adv-tile.red { background-color: #c8102e; }
+  .adv-tile.blue { background-color: #1e5fb8; }
+  .adv-tile.gold { background-color: #b8960b; }
+  .adv-tile.locked { cursor: default; }
+  .adv-tile.missed { cursor: default; filter: grayscale(1) brightness(.75); }
+  /* Метка загадки — маленький значок в углу, а не поверх картинки */
+  .adv-mark { position: absolute; top: -9px; right: -9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; pointer-events: none; z-index: 3; }
+  .adv-type { font-weight: 900; font-size: 22px; color: #e0202f; margin-bottom: 8px; }
+  /* Доступное окошко чуть больше обычных; соседние не двигаются (увеличение без влияния на разметку) */
+  .adv-cell.avail .adv-tile { transform: scale(1.5); border: 3px solid #ffc107; box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0, 0, 0, .35); z-index: 2; }
+  .adv-tile.black { background: #000; border-color: #fff; }
+  .adv-tile.picture { background-color: #000; border-color: #fff; cursor: pointer; }
+  .adv-tile.black::after { content: '✓'; position: absolute; right: 4px; bottom: 2px; color: #3ddc6b; font-size: 20px; text-shadow: 0 1px 3px #000; }
+  .adv-open { position: absolute; left: 50%; top: calc(100% + 22px); transform: translateX(-50%); margin: 0; background: #fff; color: #000; border: 2px solid #000; border-radius: 12px; font: 900 13px Nunito, system-ui, sans-serif; padding: 4px 6px; cursor: pointer; white-space: nowrap; }
+  .adv-msg { text-align: center; color: #fff; font-weight: 800; margin-top: 10px; min-height: 18px; }
+  .candy-card { margin-top: 18px; background: linear-gradient(170deg, #0a84ff, #00d1ff); border: 4px solid #fff; border-radius: 34px; padding: 14px 14px 18px; box-shadow: 0 8px 0 rgba(0, 30, 80, .25); transition: background .4s ease; }
+  .candy-card.done { background: linear-gradient(170deg, #1fbf5a, #7dff9a); }
+  .candy-title { text-align: center; color: #fff; font-weight: 900; font-size: 22px; }
+  .candy-bar { position: relative; height: 44px; margin: 14px 10px 6px; border: 3px solid #000; border-radius: 999px; background: #000; }
+  .candy-fill { height: 100%; width: 0; border-radius: 999px; background: #1e88e5; transition: width .6s ease; }
+  .candy-gift { position: absolute; right: -22px; top: 50%; transform: translateY(-50%); width: 68px; }
+  .candy-note { text-align: center; color: #fff; font-weight: 900; font-size: 14px; margin-top: 14px; }
+  .candy-card.done .candy-note { font-size: 17px; }
+  .adv-pop { position: fixed; inset: 0; z-index: 200; background: rgba(0, 20, 60, .45); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .adv-pop-card { width: 100%; max-width: 360px; background: #fff; border: 4px solid #000; border-radius: 28px; padding: 20px 18px; text-align: center; color: #0b3d74; animation: advPopIn .3s ease both; }
+  @keyframes advPopIn { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .adv-pop-sub { font-weight: 900; font-size: 17px; margin-bottom: 12px; }
+  .adv-pop-body { min-height: 80px; font-weight: 800; font-size: 16px; line-height: 1.35; white-space: pre-line; }
+  .adv-big { font-weight: 900; font-size: 54px; color: #e0202f; }
+  .adv-cap { font-weight: 900; font-size: 18px; }
+  .adv-fact { text-align: left; font-weight: 700; font-size: 15px; }
+  .adv-ans { width: 100%; margin-top: 10px; padding: 12px; border: 2.5px solid #000; border-radius: 14px; font: 800 17px Nunito, system-ui, sans-serif; text-align: center; }
+  .adv-err { color: #c62828; font-weight: 800; min-height: 20px; margin-top: 8px; }
+  .adv-pop-btn { margin-top: 12px; width: 100%; padding: 14px; border: 2.5px solid #000; border-radius: 16px; background: #e0202f; color: #fff; font: 900 18px Nunito, system-ui, sans-serif; cursor: pointer; }
+  .adv-pop-btn:disabled { opacity: .6; }
+  .adv-link { display: inline-block; margin-top: 10px; padding: 12px 16px; border: 2.5px solid #000; border-radius: 14px; background: #1e88e5; color: #fff; font: 900 16px Nunito, system-ui, sans-serif; text-decoration: none; }
 
   .title {
     text-align: center;
@@ -384,7 +442,7 @@
     cursor: pointer;
     box-shadow: 0 5px 12px rgba(0, 30, 80, .25);
   }
-  .tabs { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, 1fr); height: 100%; }
+  .tabs { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
   .tab {
     position: relative;
     display: flex;
@@ -409,7 +467,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: 50%;
+    width: 33.3333%;
     border-radius: 28px;
     z-index: 0;
     pointer-events: none;
@@ -475,6 +533,22 @@
   <div class="sub">Осталось времени:</div>
   <div class="timer" id="sTimer" style="margin-top:6px"></div>
   <div id="santaBody"></div>
+</section>
+
+<!-- Адвент-календарь -->
+<section class="screen" id="advent">
+  <div class="adv-card">
+    <span class="fx flow" data-fx="adv"></span>
+    <div class="adv-title">АДВЕНТ-КАЛЕНДАРЬ</div>
+    <div class="adv-sub">до нового окна: <b id="advTimer">--:--:--</b></div>
+    <div class="adv-grid" id="advGrid"></div>
+    <div class="adv-msg" id="advMsg"></div>
+  </div>
+  <div class="candy-card" id="candyCard">
+    <div class="candy-title">TulenmasCandy: <span id="candyNum">0</span> <img class="candy-ic" src="https://markbartolomeev-blip.github.io/tulenchik-event/0D1FE365-BEBC-45DE-B474-68D1B195F3AC.png" alt=""></div>
+    <div class="candy-bar"><div class="candy-fill" id="candyFill"></div><img class="candy-gift" src="https://markbartolomeev-blip.github.io/tulenchik-event/9F3A9C90-0997-4E86-BC0B-E5DB5B9E3A88.png" alt=""></div>
+    <div class="candy-note" id="candyNote">Собери 350 TulenmasCandy и получи НОВОГОДНИЙ ПОДАРОК!</div>
+  </div>
 </section>
 
 <!-- Главная -->
@@ -600,6 +674,15 @@
   </div>
 </div>
 
+<div class="adv-pop hidden" id="advPop">
+  <div class="adv-pop-card">
+    <div class="adv-pop-sub" id="advPopSub"></div>
+    <div class="adv-pop-body" id="advPopBody"></div>
+    <div class="adv-err" id="advErr"></div>
+    <button class="adv-pop-btn" id="advPopBtn" type="button">Забрать!</button>
+  </div>
+</div>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Шкала: жидкое стекло, стрелка возвращает в приложение -->
@@ -608,6 +691,7 @@
   <div class="tabs" id="tabs">
     <div class="lens" id="lens"></div>
     <div class="tab" data-s="santa"><span class="lk">⏳</span><img src="https://markbartolomeev-blip.github.io/tulenchik-event/01B50E69-A6EB-4D30-904A-1AE0750A6BF3.png" alt=""><span>Тайный Санта</span></div>
+    <div class="tab" data-s="advent"><img src="https://markbartolomeev-blip.github.io/tulenchik-event/A5948BFE-CF21-43BF-AE11-2721DBFD9616.png" alt=""><span>Подарки!</span></div>
     <div class="tab" data-s="home"><img src="https://markbartolomeev-blip.github.io/tulenchik-event/3848F088-8A89-4069-A160-8AB0BFE38917.png" alt=""><span>Главная</span></div>
   </div>
 </nav>
@@ -753,7 +837,7 @@
   /* =========================================================
      Экраны и шкала
      ========================================================= */
-  const SCREENS = ['santa', 'home'];
+  const SCREENS = ['santa', 'advent', 'home'];
   let current = null;
 
   function show(name) {
@@ -770,9 +854,215 @@
     setLens(SCREENS.indexOf(name), true);
     $('lens').classList.add('on');
     if (name === 'santa') loadSanta();
+    if (name === 'advent') loadAdvent();
     if (name === 'home') loadHome();
   }
 
+
+  /* ---------- Адвент-календарь ---------- */
+  // Файлы из репозитория tulenchik-event: окошки и иконки
+  const ADV_TEX = {
+    red: '1F33CE2A-86C9-4BD3-87D1-F4BCDC3B1F7F.jpeg',
+    blue: 'CDDEBE46-9488-4B3D-B122-C5DAC56FADE5.jpeg',
+    gold: 'BF2262FC-4242-4C5C-8B13-6538D5F595CF.jpeg'
+  };
+  const ADV_ICON = 'A5948BFE-CF21-43BF-AE11-2721DBFD9616.png';
+  const ADV_PHOTO = 'phonto.jpeg';
+  const ADV_CANDY = '0D1FE365-BEBC-45DE-B474-68D1B195F3AC.png';
+  const ADV_BASE = 'https://markbartolomeev-blip.github.io/tulenchik-event/';
+  const ADV_NEED = 350;
+  const ADV_COLORS = ['red', 'blue', 'gold'];
+  let adv = null;
+  let advTimerT = null;
+  let advLoading = false;
+
+  function advEl(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  async function advFetch(path, body) {
+    const r = await fetch(TULENMAS_API + path, {
+      method: body ? 'POST' : 'GET',
+      headers: Object.assign({ Authorization: 'Bearer ' + getToken() }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let d = {};
+    try { d = await r.json(); } catch (_) {}
+    return { ok: r.ok, status: r.status, data: d };
+  }
+  async function loadAdvent() {
+    if (advLoading) return;
+    if (!getToken()) {
+      $('advGrid').textContent = '';
+      $('advMsg').textContent = 'Войдите в аккаунт на «Главной», чтобы открыть календарь';
+      return;
+    }
+    advLoading = true;
+    try {
+      const r = await advFetch('/advent');
+      if (!r.ok) { $('advMsg').textContent = 'Не удалось загрузить календарь, попробуйте позже'; return; }
+      adv = r.data;
+      $('advMsg').textContent = '';
+      renderAdvent();
+      startAdvTimer();
+    } catch (_) {
+      $('advMsg').textContent = 'Нет связи с сервером';
+    } finally {
+      advLoading = false;
+    }
+  }
+  function candyIcon(cls) {
+    const i = document.createElement('img');
+    i.src = ADV_BASE + ADV_CANDY;
+    i.alt = '';
+    i.className = cls;
+    return i;
+  }
+  function fillTileValue(tile, d) {
+    if (d.reward.kind === 'fact') { tile.textContent = '💡'; return; }
+    if (d.reward.kind === 'riddle') { tile.textContent = '🕹️'; return; }
+    if (d.reward.kind === 'link') { tile.textContent = '🎁'; return; }
+    tile.append(document.createTextNode(String(d.reward.amount) + ' '), candyIcon('adv-ic-sm'));
+  }
+  function renderAdvent() {
+    const grid = $('advGrid');
+    grid.textContent = '';
+    adv.days.forEach(d => {
+      const cell = advEl('div', 'adv-cell');
+      const tile = advEl('button', 'adv-tile');
+      tile.type = 'button';
+      if (d.claimed && d.kind === 'link') {
+        // Финальное окошко: картинка вместо чёрного, по нажатию сразу открывается ссылка
+        tile.classList.add('picture');
+        tile.style.backgroundImage = `url("${ADV_BASE + ADV_PHOTO}")`;
+        tile.addEventListener('click', () => { if (d.url) window.open(d.url, '_blank', 'noopener'); });
+      } else if (d.claimed) {
+        tile.classList.add('black');
+        fillTileValue(tile, d);
+        tile.addEventListener('click', () => openAdvPop(d, true));
+      } else {
+        const color = ADV_COLORS[(d.day - 1) % 3];
+        tile.classList.add(color);
+        tile.style.backgroundImage = `url("${ADV_BASE + ADV_TEX[color]}")`;
+        if (d.missed) {
+          tile.classList.add('missed');
+        } else if (d.open) {
+          // Доступно: увеличено и с золотой окантовкой (увеличение без сдвига соседних окошек)
+          tile.classList.add('avail');
+          cell.classList.add('avail');
+          tile.addEventListener('click', () => openAdvPop(d, false));
+        } else {
+          tile.classList.add('locked');
+        }
+      }
+      cell.append(tile);
+      if (d.open && !d.claimed && !d.missed) {
+        const btn = advEl('button', 'adv-open', 'Открыть!');
+        btn.type = 'button';
+        btn.addEventListener('click', () => openAdvPop(d, false));
+        cell.append(btn);
+      }
+      grid.append(cell);
+    });
+    renderCandy();
+  }
+  function renderCandy() {
+    $('candyNum').textContent = adv.candy;
+    $('candyFill').style.width = Math.min(100, adv.candy / ADV_NEED * 100) + '%';
+    $('candyCard').classList.toggle('done', !!adv.gift);
+    $('candyNote').textContent = adv.gift
+      ? 'Ты собрал нужное количество TulenmasCandy!'
+      : 'Собери 350 TulenmasCandy и получи НОВОГОДНИЙ ПОДАРОК!';
+  }
+  function openAdvPop(d, readOnly) {
+    $('advErr').textContent = '';
+    $('advPopSub').textContent = `В ${d.day} ОКОШКЕ НАХОДИТСЯ....`;
+    const body = $('advPopBody');
+    body.textContent = '';
+    if (d.kind === 'riddle') body.append(advEl('div', 'adv-type', 'Загадка'));
+    if (d.kind === 'fact') body.append(advEl('div', 'adv-type', 'Интересный Факт'));
+    if (d.kind === 'candy' || (d.kind === 'riddle' && readOnly)) {
+      const big = advEl('div', 'adv-big', String(d.amount));
+      big.append(' ', candyIcon('adv-ic'));
+      body.append(big);
+      body.append(advEl('div', 'adv-cap', 'TulenmasCandy'));
+    } else if (d.kind === 'riddle') {
+      body.append(advEl('div', 'adv-fact', d.question));
+      const inp = advEl('input', 'adv-ans');
+      inp.id = 'advAns';
+      inp.type = 'text';
+      inp.placeholder = 'Ваш ответ';
+      inp.autocomplete = 'off';
+      body.append(inp);
+    } else if (d.kind === 'fact') {
+      body.append(advEl('div', 'adv-fact', d.text));
+    } else if (d.kind === 'link') {
+      const a = advEl('a', 'adv-link', 'СМОТРЕТЬ ИТОГИ ГОДА');
+      a.href = d.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      body.append(a);
+    }
+    const btn = $('advPopBtn');
+    btn.disabled = false;
+    btn.textContent = readOnly ? 'Закрыть' : 'Забрать!';
+    btn.onclick = readOnly ? closeAdvPop : () => claimAdv(d);
+    $('advPop').classList.remove('hidden');
+  }
+  function closeAdvPop() { $('advPop').classList.add('hidden'); }
+  async function claimAdv(d) {
+    const inp = $('advAns');
+    const answer = inp ? inp.value.trim() : '';
+    if (d.kind === 'riddle' && !answer) { $('advErr').textContent = 'Введите ответ'; return; }
+    $('advPopBtn').disabled = true;
+    try {
+      const r = await advFetch('/advent/open', { day: d.day, answer });
+      if (!r.ok) {
+        $('advErr').textContent = r.data.error || 'Не получилось';
+        $('advPopBtn').disabled = false;
+        return;
+      }
+      closeAdvPop();
+      await loadAdvent();
+    } catch (_) {
+      $('advErr').textContent = 'Нет связи с сервером';
+      $('advPopBtn').disabled = false;
+    }
+  }
+  $('advPop').addEventListener('click', e => { if (e.target === $('advPop')) closeAdvPop(); });
+  function startAdvTimer() {
+    clearInterval(advTimerT);
+    const tick = () => {
+      const next = adv.days.filter(d => !d.open).map(d => d.opensAt);
+      if (!next.length) { $('advTimer').textContent = 'все окошки открыты'; return; }
+      const left = Math.min(...next) - Date.now();
+      if (left <= 0) { loadAdvent(); return; }
+      const sec = Math.floor(left / 1000);
+      $('advTimer').textContent = `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec % 3600 / 60))}:${pad(sec % 60)}`;
+    };
+    tick();
+    advTimerT = setInterval(tick, 1000);
+  }
+
+  /* ---------- Снег ---------- */
+  (function snowfall() {
+    const host = $('snow');
+    if (!host) return;
+    for (let i = 0; i < 45; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      const size = 4 + Math.random() * 8;
+      f.style.width = size + 'px';
+      f.style.height = size + 'px';
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      f.style.animationDuration = (8 + Math.random() * 12).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+      host.append(f);
+    }
+  })();
 
   // Линза движется за пальцем плавно; раздел меняется, когда палец отпущен
   let dragging = false;
